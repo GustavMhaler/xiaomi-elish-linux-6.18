@@ -85,8 +85,15 @@ static int elish_pogo_probe(struct platform_device *pdev)
 
 	platform_set_drvdata(pdev, kb);
 
+	/*
+	 * Match the hardware-verified Pogo MCU power sequence:
+	 * VDD(GPIO127) high -> 80 ms -> reset(GPIO141) low -> 30 ms -> reset high.
+	 */
+	if (kb->vdd_gpio)
+		msleep(80);
 	if (kb->rst_gpio) {
-		msleep(50);
+		gpiod_set_value_cansleep(kb->rst_gpio, 0);
+		msleep(30);
 		gpiod_set_value_cansleep(kb->rst_gpio, 1);
 		msleep(20);
 	} else if (kb->vdd_gpio) {
